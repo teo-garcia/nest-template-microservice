@@ -10,18 +10,15 @@ RUN corepack enable && corepack prepare pnpm@10.33.2 --activate
 WORKDIR /app
 
 # Copy package files
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # Install all dependencies
 RUN pnpm install --frozen-lockfile
 
-# Copy prisma schema and generate client
-COPY prisma ./prisma
-RUN pnpm db:generate
-
 # Copy source code
 # In development, this is mounted as a volume for hot reload
 COPY . .
+RUN pnpm db:generate
 
 # Expose the application port
 EXPOSE 3000
