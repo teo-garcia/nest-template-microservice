@@ -22,8 +22,8 @@ RUN pnpm db:generate
 # Build the application
 RUN pnpm build
 
-# Remove development dependencies
-RUN pnpm prune --prod
+# Install scripts ran in the builder. Pruning removes Husky, which prepare needs.
+RUN pnpm prune --prod --ignore-scripts
 
 # ================================
 # Production Stage
