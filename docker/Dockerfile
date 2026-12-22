@@ -15,12 +15,9 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # Install all dependencies (including devDependencies for building)
 RUN pnpm install --frozen-lockfile
 
-# Copy prisma schema (if database is enabled)
-COPY prisma ./prisma
-RUN pnpm db:generate || echo "Prisma schema not found, skipping generation"
-
-# Copy source code
+# Generate after copying the checkout so tracked files cannot replace the client.
 COPY . .
+RUN pnpm db:generate
 
 # Build the application
 RUN pnpm build
@@ -49,8 +46,8 @@ COPY --from=builder --chown=nestjs:nodejs /app/node_modules ./node_modules
 # Copy built application
 COPY --from=builder --chown=nestjs:nodejs /app/dist ./dist
 
-# Copy prisma files (if needed)
-COPY --from=builder --chown=nestjs:nodejs /app/prisma ./prisma 2>/dev/null || :
+# Copy the schema and migrations.
+COPY --from=builder --chown=nestjs:nodejs /app/prisma ./prisma/
 
 # Copy package.json for version info
 COPY --from=builder --chown=nestjs:nodejs /app/package.json ./package.json
